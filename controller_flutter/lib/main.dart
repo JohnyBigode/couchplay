@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 void main() {
   runApp(const MyApp());
@@ -55,6 +56,21 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   int _counter = 0;
+  WebSocketChannel? channel;
+  Future<void> _connectToHost() async {
+      try {
+      channel = WebSocketChannel.connect(
+        Uri.parse('ws://192.168.1.102:9080')
+        );
+
+      await channel!.ready;
+
+      print('success!');
+    } catch (error) {
+      print(error);
+    }
+  }
+  
 
   void _incrementCounter() {
     setState(() {
@@ -113,7 +129,7 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
+        onPressed: _connectToHost,
         tooltip: 'Increment',
         child: const Icon(Icons.add),
       ),

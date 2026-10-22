@@ -1,0 +1,29 @@
+extends Node
+
+const PORT: int = 9080
+
+var tcp_server: TCPServer = TCPServer.new()
+var websocket_peer: WebSocketPeer = WebSocketPeer.new()
+
+var connection_announced: bool = false
+# Inicia o servidor TCP e comeca a ouvir conexoes na port definida
+func _ready():
+	var error: Error = tcp_server.listen(PORT)
+	
+	if error == OK:
+		print("omg gozei")
+	else:
+		push_error("Unable to start server.")
+# Verifica se existe uma conexao pendente e obtem a raw TCP connection
+func _process(_delta) -> void:
+	if tcp_server.is_connection_available():
+		print("Incoming connection!")
+		var tcp_connection: StreamPeerTCP = tcp_server.take_connection()
+		# Inicia o WebSocket sobre a conexao TCP recebida
+		websocket_peer.accept_stream(tcp_connection)
+# Atualiza o WebSocket para processar o handshake e os dados da conexao
+	websocket_peer.poll()
+	var state = websocket_peer.get_ready_state()
+	if state == WebSocketPeer.STATE_OPEN and connection_announced == false:
+		print('WebSocket connected!')
+		connection_announced = true
