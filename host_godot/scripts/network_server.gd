@@ -27,3 +27,10 @@ func _process(_delta) -> void:
 	if state == WebSocketPeer.STATE_OPEN and connection_announced == false:
 		print('WebSocket connected!')
 		connection_announced = true
+		
+	if state == WebSocketPeer.STATE_OPEN:
+		if websocket_peer.get_available_packet_count() > 0:
+			var packet = websocket_peer.get_packet()
+			var message = packet.get_string_from_utf8()
+			print (message)
+		

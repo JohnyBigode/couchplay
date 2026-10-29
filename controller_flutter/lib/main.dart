@@ -60,12 +60,13 @@ class _MyHomePageState extends State<MyHomePage> {
   Future<void> _connectToHost() async {
       try {
       channel = WebSocketChannel.connect(
-        Uri.parse('ws://192.168.1.102:9080')
+        Uri.parse('ws://127.0.0.1:9080')
         );
 
       await channel!.ready;
 
       print('success!');
+      channel!.sink.add('Hello, WebSocket!');
     } catch (error) {
       print(error);
     }
