@@ -10,8 +10,10 @@ var connection_announced: bool = false
 func _ready():
 	var error: Error = tcp_server.listen(PORT)
 	
+	print(IP.get_local_interfaces())
+	
 	if error == OK:
-		print("omg gozei")
+		print("omg foi")
 	else:
 		push_error("Unable to start server.")
 # Verifica se existe uma conexao pendente e obtem a raw TCP connection
@@ -33,4 +35,3 @@ func _process(_delta) -> void:
 			var packet = websocket_peer.get_packet()
 			var message = packet.get_string_from_utf8()
 			print (message)
-		
