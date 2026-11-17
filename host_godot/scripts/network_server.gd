@@ -2,6 +2,8 @@ extends Node
 
 const PORT: int = 9080
 
+@onready var qr_code_rect: QRCodeRect = $JoinScreen/QRCodeRect
+
 var tcp_server: TCPServer = TCPServer.new()
 var websocket_peer: WebSocketPeer = WebSocketPeer.new()
 
@@ -10,7 +12,10 @@ var connection_announced: bool = false
 func _ready():
 	var error: Error = tcp_server.listen(PORT)
 	
-	print(IP.get_local_interfaces())
+	for interface in IP.get_local_interfaces():
+		for address in interface["addresses"]:
+			if interface["friendly"] == "WiFi" and address.contains("."):
+				qr_code_rect.data = address
 	
 	if error == OK:
 		print("omg foi")

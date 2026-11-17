@@ -1,6 +1,32 @@
 [gd_scene format=3 uid="uid://bon5sm3d5o2vr"]
 
 [ext_resource type="Script" uid="uid://dnn88tf28b02p" path="res://scripts/network_server.gd" id="1_vj504"]
+[ext_resource type="Script" uid="uid://dynulhnyq5hpq" path="res://addons/kenyoni/qr_code/qr_code_rect.gd" id="2_r5vaj"]
 
 [node name="NetworkServer" type="Node" unique_id=1981647478]
 script = ExtResource("1_vj504")
+
+[node name="JoinScreen" type="Control" parent="." unique_id=29796387]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="QRCodeRect" type="TextureRect" parent="JoinScreen" unique_id=784488665]
+layout_mode = 0
+offset_right = 252.0
+offset_bottom = 251.0
+expand_mode = 1
+script = ExtResource("2_r5vaj")
+auto_update = true
+mode = 1
+error_correction = 1
+use_eci = false
+data = "192168142"
+auto_version = true
+auto_mask_pattern = true
+light_module_color = Color(1, 1, 1, 1)
+dark_module_color = Color(0, 0, 0, 1)
+auto_module_size = true
+quiet_zone_size = 4
+metadata/_custom_type_script = "uid://dynulhnyq5hpq"
