@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+import 'qr_scanner_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -56,6 +59,22 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  Future<void> _scanQrCode() async {
+  final String? scannedAddress = await Navigator.push<String>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const QrScannerPage(),
+    ),
+  );
+
+    if (!mounted) return;
+
+    if (scannedAddress != null) {
+      await _connectToHost(scannedAddress);
+    }
+  }
+
+
   final TextEditingController _addressController = TextEditingController();
   int _counter = 0;
   WebSocketChannel? channel;
@@ -71,7 +90,8 @@ class _MyHomePageState extends State<MyHomePage> {
       try {
       channel = WebSocketChannel.connect(
         Uri.parse('ws://$address:9080')
-        );
+      );
+      print('Connecting to ws://$address:9080');
 
       await channel!.ready;
 
@@ -142,6 +162,10 @@ class _MyHomePageState extends State<MyHomePage> {
                 hintText: '192.168.1.42',
               ),
             ),
+            ElevatedButton(
+              onPressed: _scanQrCode,
+              child: const Text('Scan QR Code'),
+            ),
 
             const Text('You have pushed the button this many times:'),
             Text(
@@ -152,7 +176,7 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _connectToHost(_addressController.text), // Increment the counter when the button is pressed
+        onPressed: () => _scanQrCode, // Increment the counter when the button is pressed
         tooltip: 'Increment',
         child: const Icon(Icons.add),
       ),

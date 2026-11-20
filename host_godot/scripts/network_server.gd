@@ -16,7 +16,7 @@ func _ready():
 		for address in interface["addresses"]:
 			if interface["friendly"] == "WiFi" and address.contains("."):
 				qr_code_rect.data = address
-	
+				print(address)
 	if error == OK:
 		print("omg foi")
 	else:
