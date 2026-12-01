@@ -1,5 +1,10 @@
 import 'dart:async';
 
+import 'dart:convert';
+
+import 'package:uuid/uuid.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:flutter/material.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'qr_scanner_page.dart';
@@ -59,6 +64,9 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  bool isConnecting = false;
+  bool isConnected = false;
+
   Future<void> _scanQrCode() async {
   final String? scannedAddress = await Navigator.push<String>(
     context,
@@ -78,41 +86,90 @@ class _MyHomePageState extends State<MyHomePage> {
   final TextEditingController _addressController = TextEditingController();
   int _counter = 0;
   WebSocketChannel? channel;
+
+   Future<String> _getOrCreateClientId() async {
+    final prefs = SharedPreferencesAsync();
+
+    final savedId = await prefs.getString('client_id');
+
+    if (savedId != null) {
+      return savedId;
+    } else {
+      final newId = const Uuid().v4();
+      await prefs.setString('client_id', newId);
+      debugPrint('Generated and saved new client_id: $newId');
+      return newId;
+    }
+  }
+
+
   Future<void> _connectToHost(String address) async {
+    if (isConnecting || isConnected) {
+      debugPrint('Already connecting. Please wait.');
+      return;
+    }
 
     address = address.trim();
 
     if(address.isEmpty){
-      print('error: invalid ipv4 input.');
+      debugPrint('error: invalid ipv4 input.');
       return;
     }
 
       try {
-      channel = WebSocketChannel.connect(
-        Uri.parse('ws://$address:9080')
-      );
-      print('Connecting to ws://$address:9080');
+        isConnecting = true;
+        channel = WebSocketChannel.connect(
+          Uri.parse('ws://$address:9080')
+        );
+        debugPrint('Connecting to ws://$address:9080');
 
       await channel!.ready;
 
-      print('success!');
-      channel!.sink.add('Hello, WebSocket!');
+      isConnecting = false;
+      isConnected = true;
+
+      channel!.stream.listen(
+        (message) {
+          debugPrint('Received: $message');
+        },
+        onDone: () {
+          debugPrint('Connection closed!');
+          isConnected = false;
+          isConnecting = false;
+        },
+        onError: (error) {
+          debugPrint('WebSocket error: $error');
+          isConnected = false;
+          isConnecting = false;
+        },
+      );
+
+      final clientId = await _getOrCreateClientId();
+      debugPrint('JOIN client ID: $clientId');
+
+      Map<String, dynamic> message = {
+        'type': 'JOIN',
+        'client_id': clientId,
+        'name': 'joao'
+      };
+
+      final jsonMessage = jsonEncode(message);
+
+      debugPrint('success!');
+      channel!.sink.add(jsonMessage);
     } catch (error) {
-      print(error);
+      debugPrint('Connection error: $error');
+      isConnecting = false;
+      isConnected = false;
     }
+
+
+
   }
+
+
   
 
-  // void _incrementCounter() {
-  //   setState(() {
-  //     // This call to setState tells the Flutter framework that something has
-  //     // changed in this State, which causes it to rerun the build method below
-  //     // so that the display can reflect the updated values. If we changed
-  //     // _counter without calling setState(), then the build method would not be
-  //     // called again, and so nothing would appear to happen.
-  //     _counter++;
-  //   });
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -176,10 +233,13 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _scanQrCode, // Increment the counter when the button is pressed
-        tooltip: 'Increment',
+        onPressed: () => _connectToHost(_addressController.text), 
+        tooltip: 'Connect to Host',
         child: const Icon(Icons.add),
       ),
     );
   }
 }
+
+
+
